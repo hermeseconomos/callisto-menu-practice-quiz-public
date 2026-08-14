@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Callisto Cocktail Study Quiz</title>
+  <style>
+    :root {
+      --bg: #0f1727;
+      --panel: #162238;
+      --panel-2: #1d2c46;
+      --line: #2c3d5d;
+      --text: #eef4ff;
+      --muted: #aab7cf;
+      --accent: #ff9a68;
+      --good: #56d9a7;
+      --bad: #ff7272;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(180deg, #0c1422, #12203a 45%, #0c1422);
+      color: var(--text);
+    }
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 18px 56px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(30px, 4vw, 44px);
+    }
+    .lead {
+      margin: 0 0 18px;
+      color: var(--muted);
+      line-height: 1.55;
+      max-width: 850px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+    }
+    @media (max-width: 920px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: rgba(22, 34, 56, 0.94);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.24);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+    button, select {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font: inherit;
+    }
+    button:hover, select:hover {
+      border-color: var(--accent);
+      cursor: pointer;
+    }
+    .primary {
+      background: var(--accent);
+      color: #1f140f;
+      border-color: transparent;
+      font-weight: 800;
+    }
+    .small { color: var(--muted); font-size: 13px; }
+    .score { color: #ffd58d; font-weight: 800; }
+    .prompt {
+      font-size: 12px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: #f4ba95;
+      margin-bottom: 8px;
+    }
+    .question {
+      font-size: clamp(26px, 3vw, 36px);
+      font-weight: 800;
+      margin: 0 0 6px;
+    }
+    .meta {
+      margin: 0 0 16px;
+      color: var(--muted);
+    }
+    .answers {
+      display: grid;
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .answers button {
+      text-align: left;
+      line-height: 1.45;
+      white-space: normal;
+    }
+    .feedback {
+      min-height: 26px;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+    .good { color: var(--good); }
+    .bad { color: var(--bad); }
+    .details {
+      margin-top: 18px;
+      display: grid;
+      gap: 10px;
+    }
+    .detail {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      background: rgba(29,44,70,.55);
+    }
+    .detail b {
+      display: block;
+      color: #f4ba95;
+      margin-bottom: 4px;
+      font-size: 12px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .list {
+      max-height: 720px;
+      overflow: auto;
+      display: grid;
+      gap: 10px;
+      padding-right: 4px;
+    }
+    .drink {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      background: rgba(29,44,70,.55);
+    }
+    .drink h3 {
+      margin: 0 0 6px;
+      font-size: 18px;
+    }
+    .tag {
+      display: inline-block;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 12px;
+      margin: 0 6px 6px 0;
+    }
+    .footer {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Callisto Cocktail Study Quiz</h1>
+    <p class="lead">This version is focused only on what matters for the test: <b>components</b> and <b>tasting notes</b>. Use it to drill cocktail names until the menu feels automatic.</p>
+
+    <div class="grid">
+      <div class="card">
+        <div class="controls">
+          <select id="mode">
+            <option value="components">Quiz me on components</option>
+            <option value="tasting">Quiz me on tasting notes</option>
+          </select>
+          <button id="newQuestion" class="primary">New question</button>
+          <button id="reveal">Reveal answer</button>
+          <span class="small">Score: <span id="score" class="score">0 / 0</span></span>
+        </div>
+
+        <div class="prompt" id="promptLabel">Components</div>
+        <div class="question" id="questionText">Loading…</div>
+        <p class="meta">Choose the best match for this cocktail.</p>
+
+        <div class="answers" id="answers"></div>
+        <div class="feedback" id="feedback"></div>
+
+        <div class="details">
+          <div class="detail">
+            <b>Tasting Notes</b>
+            <div id="detailTasting">-</div>
+          </div>
+          <div class="detail">
+            <b>Components</b>
+            <div id="detailComponents">-</div>
+          </div>
+        </div>
+
+        <p class="footer">Best use: run 10 to 15 reps before shift. If you miss one, read the tasting notes and components out loud once before moving on.</p>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top:0;">Study list</h2>
+        <div class="list" id="studyList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const items = [
+      { name: "Mai Tai", tasting: "BOLD, RUM-FORWARD, FRAGRANT", components: "APPLETON ESTATE SIGNATURE, CLÉMENT VSOP, PIERRE FERRAND DRY CURAÇAO, ORGEAT, LIME" },
+      { name: "Happy Buddha", tasting: "TART, RICH, BRIGHT", components: "RITTENHOUSE RYE, COINTREAU, LIME CORDIAL, GUAVA, SIMPLE, LIME" },
+      { name: "Cobra's Fang", tasting: "TROPICAL, COMPLEX, ROBUST", components: "MOUNT GAY ECLIPSE, BRUGAL AÑEJO, HAMILTON 151, VELVET FALERNUM, FASSIONOLA, ORANGE, LIME" },
+      { name: "Tahitian Rum Punch", tasting: "DRY, REFRESHING, POTENT", components: "PLANTERAY 3 STARS, APPLETON ESTATE SIGNATURE, MANZANILLA SHERRY, GIFFARD BANANA, DEMERARA, GRAPEFRUIT, PINEAPPLE, ORANGE, LIME, VANILLA EXTRACT" },
+      { name: "Caribbean Punch", tasting: "FRUITY, ROOT BEER, RICH", components: "HAVANA CLUB AÑEJO, ORGEAT, POMEGRANATE, SARSAPARILLA, LIME, ANGOSTURA" },
+      { name: "Jungle Bird", tasting: "DRY, BITTER, JUICY", components: "PLANTERAY ORIGINAL DARK RUM, CAMPARI, DEMERARA, PINEAPPLE, LIME" },
+      { name: "Sails of the Sunless Isle", tasting: "REFRESHING, BRIGHT, SPICY", components: "LUNAZUL TEQUILA, GOLDEN FALERNUM, PINEAPPLE, MANGO, LIME, RHUBARB BITTERS, THAI CHILI TINCTURE" },
+      { name: "Thorn and Petal", tasting: "FRUITY, BRIGHT, EFFERVESCENT", components: "STRAWBERRY-INFUSED WHEATLEY VODKA, STRAWBERRY, PASSIONFRUIT, GRAPEFRUIT, LIME, ROSE WATER" },
+      { name: "Cloud Breaker", tasting: "REFRESHING, FRUITY, HERBACEOUS", components: "CHAMOMILE-INFUSED LUNAZUL TEQUILA, HAYMAN'S LONDON DRY GIN, DOLIN GÉNÉPY, ORGEAT, BLUEBERRY, PINEAPPLE, LEMON, LIME" },
+      { name: "Signal Fire", tasting: "SMOKY, SPICY, TROPICAL", components: "HAYMAN'S LONDON DRY GIN, LOS VECINOS MEZCAL, ANCHO VERDE, COCONUT, MANGO, PINEAPPLE, RED CURRY TINCTURE" },
+      { name: "Jewel of Brazil", tasting: "TART, TANNIC, FRESH", components: "COCONUT FAT-WASHED CACHAÇA, CALLISTO'S LEITE LUNAR MIX #3, LIME, PANDAN TINCTURE" },
+      { name: "Fountain of Youth", tasting: "FRUITY, BRIGHT, JUICY", components: "CITADELLE GIN, PLANTERAY 3 STARS, PEYCHAUD'S APERITIVO, MONTENEGRO AMARO, ORGEAT, STRAWBERRY, PINEAPPLE, LEMON, LIME, ANGOSTURA" },
+      { name: "A Lesson in Love", tasting: "REFRESHING, EFFERVESCENT, CITRUSY", components: "LEMONGRASS AND RASPBERRY-INFUSED VODKA, GIFFARD RHUBARB, GREEN APPLE, LEMON, LIME" },
+      { name: "Silk Road", tasting: "SILKY, SMOOTH, FRUITY", components: "LUNAZUL TEQUILA, PLANTERAY 3 STARS, BRAULIO, DOLIN GÉNÉPY, BLUEBERRY TEA, GINGER, PINEAPPLE, YUZU, KAFFIR LIME, LEMONGRASS, LEMON, MILK" },
+      { name: "Sultan of the North", tasting: "FROSTY, FRUITY, TART", components: "LUNAZUL TEQUILA, PEYCHAUD'S APERITIVO, WATERMELON, PRICKLY PEAR, LIME CORDIAL, LIME" },
+      { name: "Jungle Royale", tasting: "FRESH, FRUITY, SMOOTH", components: "RON ABUELO AÑEJO, PLANTERAY 3 STARS, STRAWBERRY, ORGEAT, YUZU, KAFFIR LIME, LEMONGRASS, PINEAPPLE, FRESH BANANA, LEMON, ALLSPICE DRAM" },
+      { name: "Bird of Paradise", tasting: "COLD, REFRESHING, BRIGHT", components: "PLANTERAY 3 STARS, CITADELLE GIN, CAP CORSE QUINQUINA, YUZU, LEMONGRASS, KAFFIR LIME, TANGERINE, LEMON" },
+      { name: "Istanbul Express", tasting: "COFFEE, SMOOTH, DELECTABLE", components: "COCONUT FAT-WASHED WHEATLEY VODKA AND RON ABUELO AÑEJO, AVERNA AMARO, MR BLACK, COLD BREW, DEMERARA, ALLSPICE DRAM, CHOCOLATE MOLE BITTERS" },
+      { name: "The Loose Cannon", tasting: "SMOOTH, RICH, COMPLEX", components: "BUFFALO TRACE BOURBON, PLANTERAY PINEAPPLE, PINEAPPLE-INFUSED COCCHI AMERICANO, AVERNA AMARO, DEMERARA, CHOCOLATE MOLE BITTERS" },
+      { name: "Sorrows and Woes", tasting: "BITTER, TROPICAL, FRAGRANT", components: "CITADELLE GIN, CAMPARI, MANZANILLA SHERRY, PEDRO XIMÉNEZ, GIFFARD CARIBBEAN PINEAPPLE, ORANGE BITTERS" },
+      { name: "Mount Ruin", tasting: "SMOKY, SAVORY, COMPLEX", components: "COFFEE-BEAN-INFUSED MONKEY SHOULDER SCOTCH, LAPHROAIG SCOTCH, RAINWATER MADEIRA, BRAULIO AMARO, GIFFARD GINGER OF THE INDIES, HONEY, CHOCOLATE MOLE BITTERS" },
+      { name: "Fields of Elysium", tasting: "FLORAL, LIGHT, MALTY", components: "LAVENDER-INFUSED SUNTORY TOKI, PLANTERAY ISLE OF FIJI, DOLIN SWEET VERMOUTH, GIFFARD FLEUR DE SUREAU, CAP CORSE QUINQUINA, HONEY, SCARBOROUGH BITTERS" },
+      { name: "The Finer Things", tasting: "NAME AND TASTING NOTES TO BE FINALIZED", components: "HIBIKI HARMONY, FRIGATE 21YR, AVERNA AMARO, BANANA-INFUSED CARPANO ANTICA, COCONUT CARDAMOM GINGER TINCTURE, ALLSPICE DRAM, COCONUT OIL" },
+      { name: "Mai Tai Ultimae", tasting: "BOLD, RUM-FORWARD, FRAGRANT", components: "APPLETON ESTATE 15YR, CLÉMENT 10YR RUM, GRAND MARNIER CUVÉE LOUIS ALEXANDRE, ORGEAT, LIME" },
+      { name: "White Tiger", tasting: "RICH, JUICY, HERBAL", components: "CHAMOMILE-INFUSED LUNAZUL TEQUILA, PLANTERAY 3 STARS, STRAWBERRY, HONEY, ORANGE, LEMON" },
+      { name: "Port Strike", tasting: "FRUITY, REFRESHING, CITRUSY", components: "RON ABUELO AÑEJO, CITADELLE GIN, ORGEAT, BLUEBERRY, PINEAPPLE, LIME" },
+      { name: "Fire at Will", tasting: "TASTING NOTES", components: "LUNAZUL TEQUILA, COINTREAU, TANGERINE, LIME" },
+      { name: "Milk of the Poppy", tasting: "TASTING NOTES", components: "PLANTERAY 3 STARS, GIFFARD CRÈME DE BANANE, GINGER, LIME" }
+    ];
+
+    const promptMap = {
+      components: 'Which components belong to this cocktail?',
+      tasting: 'What are the tasting notes for this cocktail?'
+    };
+
+    let current = null;
+    let mode = 'components';
+    let scoreCorrect = 0;
+    let scoreTotal = 0;
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function uniqueValues(key, exclude) {
+      return [...new Set(items.map(i => i[key]).filter(v => v && v !== exclude))];
+    }
+
+    function optionsFor(item, key) {
+      const pool = shuffle(uniqueValues(key, item[key])).slice(0, 3);
+      return shuffle([item[key], ...pool]);
+    }
+
+    function updateScore() {
+      document.getElementById('score').textContent = `${scoreCorrect} / ${scoreTotal}`;
+    }
+
+    function setFeedback(text, cls = '') {
+      const el = document.getElementById('feedback');
+      el.textContent = text;
+      el.className = `feedback ${cls}`;
+    }
+
+    function showDetails(item) {
+      document.getElementById('detailTasting').textContent = item ? item.tasting : '-';
+      document.getElementById('detailComponents').textContent = item ? item.components : '-';
+    }
+
+    function renderQuestion() {
+      mode = document.getElementById('mode').value;
+      current = items[Math.floor(Math.random() * items.length)];
+      document.getElementById('promptLabel').textContent = promptMap[mode];
+      document.getElementById('questionText').textContent = current.name;
+      setFeedback('');
+      showDetails(null);
+
+      const answersWrap = document.getElementById('answers');
+      answersWrap.innerHTML = '';
+      const options = optionsFor(current, mode);
+
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.textContent = opt;
+        btn.onclick = () => {
+          scoreTotal += 1;
+          if (opt === current[mode]) {
+            scoreCorrect += 1;
+            setFeedback('Correct. Nice work.', 'good');
+            btn.classList.add('good');
+          } else {
+            setFeedback(`Not quite. Correct answer: ${current[mode]}`, 'bad');
+            btn.classList.add('bad');
+          }
+          updateScore();
+          showDetails(current);
+          [...answersWrap.querySelectorAll('button')].forEach(b => b.disabled = true);
+        };
+        answersWrap.appendChild(btn);
+      });
+    }
+
+    function reveal() {
+      if (!current) return;
+      setFeedback(`Answer: ${current[mode]}`, 'good');
+      showDetails(current);
+    }
+
+    function renderStudyList() {
+      const wrap = document.getElementById('studyList');
+      wrap.innerHTML = '';
+      items.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'drink';
+        div.innerHTML = `
+          <h3>${item.name}</h3>
+          <div>
+            <span class="tag">Tasting Notes</span>
+          </div>
+          <div class="small" style="margin:8px 0 8px;"><b>${item.tasting}</b></div>
+          <div class="small"><b>Components:</b> ${item.components}</div>
+        `;
+        wrap.appendChild(div);
+      });
+    }
+
+    document.getElementById('newQuestion').onclick = renderQuestion;
+    document.getElementById('reveal').onclick = reveal;
+    document.getElementById('mode').onchange = renderQuestion;
+
+    renderStudyList();
+    updateScore();
+    renderQuestion();
+  </script>
+</body>
+</html>
